@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}
+{% block title %}Create account{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="auth-brand">
+  <div class="strip" aria-hidden="true"><div class="piece" data-bucket="needs" style="flex:60"></div><div class="piece" data-bucket="savings" style="flex:20"></div><div class="piece" data-bucket="personal" style="flex:10"></div><div class="piece" data-bucket="daily" style="flex:10"></div></div>
+  <p>Split your income into four buckets and track each one.</p>
+</div>
+<h1>Create an account</h1>
+<div class="card">
+  <p class="muted">Each account is private. You can only see your own income, categories and expenses, and administrators can only manage accounts: they can never see your income, categories or expenses.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Create account</button></form>
+</div>
+{% endblock %}

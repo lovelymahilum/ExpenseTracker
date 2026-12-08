@@ -1,0 +1,15 @@
+{% extends "tracker/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="auth-brand">
+  <div class="strip" aria-hidden="true"><div class="piece" data-bucket="needs" style="flex:60"></div><div class="piece" data-bucket="savings" style="flex:20"></div><div class="piece" data-bucket="personal" style="flex:10"></div><div class="piece" data-bucket="daily" style="flex:10"></div></div>
+  <p>Know where every peso goes.</p>
+</div>
+<h1>Log in</h1>
+<div class="card">
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Log in</button></form>
+  <p class="muted"><a href="{% url 'password_reset' %}">Forgot password?</a></p>
+  <p class="muted">No account yet? <a href="{% url 'register' %}">Create one</a>.</p>
+</div>
+{% endblock %}

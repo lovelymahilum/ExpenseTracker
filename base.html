@@ -1,0 +1,59 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Expense Tracker{% endblock %} · Expense Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a73ab'/%3E%3Cpath d='M8 22V12M14 22V8M20 22v-8M26 22v-5' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'tracker/style.css' %}?v=app2">
+</head>
+<body>
+{% with page=request.resolver_match.url_name %}
+<div class="app{% if not user.is_authenticated %} public{% endif %}">
+  {% if user.is_authenticated %}
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{% url 'dashboard' %}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Expense Tracker</a>
+    <nav class="side-nav">
+      <a class="navlink{% if page == 'dashboard' %} on{% endif %}" href="{% url 'dashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg>Dashboard</a>
+      <a class="navlink{% if page == 'expenses' or page == 'expense_add' or page == 'expense_edit' or page == 'expense_delete' %} on{% endif %}" href="{% url 'expenses' %}"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/></svg>Expenses</a>
+      <a class="navlink{% if page == 'categories' or page == 'category_add' or page == 'category_edit' or page == 'category_delete' %} on{% endif %}" href="{% url 'categories' %}"><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8zM7.5 7.5h.01"/></svg>Categories</a>
+      <a class="navlink{% if page == 'budget' %} on{% endif %}" href="{% url 'budget' %}"><svg viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Budget plan</a>
+    </nav>
+    <div class="side-foot">
+      <a class="who{% if page == 'profile' or page == 'password_change' or page == 'account_delete' %} on{% endif %}" href="{% url 'profile' %}">
+        <span class="avatar">{{ user.get_username|first|upper }}</span>
+        <span class="who-text"><strong>{{ user.get_username }}</strong>{% if user.email %}<small>{{ user.email }}</small>{% endif %}</span>
+      </a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="logout" type="submit"><svg viewBox="0 0 24 24"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></form>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  {% endif %}
+  <div class="content">
+    <header class="topbar">
+      {% if user.is_authenticated %}<button class="burger" id="burger" type="button" aria-label="Open menu" aria-controls="sidebar"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>{% endif %}
+      <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Expense Tracker</a>
+    </header>
+    <main class="{% block main_class %}{% endblock %}">
+      {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+<script>
+  // Phone layout: the sidebar slides in from the left. Close it with the dim area or Escape.
+  (function () {
+    var burger = document.getElementById("burger"), scrim = document.getElementById("scrim");
+    if (!burger) return;
+    function set(open) { document.body.classList.toggle("nav-open", open); burger.setAttribute("aria-expanded", open); }
+    burger.addEventListener("click", function () { set(!document.body.classList.contains("nav-open")); });
+    scrim.addEventListener("click", function () { set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+  })();
+</script>
+</body>
+</html>

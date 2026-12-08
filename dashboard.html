@@ -1,0 +1,115 @@
+{% extends "tracker/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <div class="period-bar">
+    <div class="seg" role="group" aria-label="Choose the period">
+      <a href="{% if word == 'week' %}?view=week&week={{ summary.start|date:'Y-m-d' }}{% else %}{{ switch_q }}{% endif %}" class="{% if word == 'week' %}on{% endif %}" {% if word == 'week' %}aria-current="true"{% endif %}>Week</a>
+      <a href="{% if word == 'month' %}?view=month&month={{ summary.month }}{% else %}{{ switch_q }}{% endif %}" class="{% if word == 'month' %}on{% endif %}" {% if word == 'month' %}aria-current="true"{% endif %}>Month</a>
+    </div>
+    <div class="stepper">
+      <a class="step" href="{{ prev_q }}" aria-label="Previous {{ word }}">‹</a>
+      <span class="step-label">{{ period_label }}</span>
+      <a class="step" href="{{ next_q }}" aria-label="Next {{ word }}">›</a>
+    </div>
+  </div>
+</div>
+
+{% if summary.income == 0 %}
+  <p class="card">You have not told us how much money you get yet. <a href="{% url 'budget' %}">Set your allowance or income and the percentages</a> to see allocations.</p>
+{% endif %}
+
+<section class="card hero" aria-label="Income for {{ period_label }}">
+  <div class="hero-top">
+    <div>
+      <div class="label">Left this {{ word }}</div>
+      <div class="figure{% if summary.remaining < 0 %} neg{% endif %}">₱{{ summary.remaining|floatformat:2 }}</div>
+    </div>
+    <div class="sub">
+      <div><span class="label">Income this {{ word }}</span><strong>₱{{ summary.income|floatformat:2 }}</strong></div>
+      <div><span class="label">Spent</span><strong>₱{{ summary.total_spent|floatformat:2 }}</strong></div>
+    </div>
+  </div>
+  <div class="strip" role="img" aria-label="Income split into four buckets; the solid part of each is what you have spent">
+    {% for b in summary.buckets %}
+    <div class="piece{% if b.over_budget %} over{% endif %}" data-bucket="{{ b.key }}" style="flex:{{ b.pct }}" title="{{ b.label }}: spent ₱{{ b.spent|floatformat:2 }} of ₱{{ b.allocated|floatformat:2 }}">
+      <div class="fill" style="width:{{ b.used_pct }}%"></div>
+      <span class="pct">{{ b.pct }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted small note"><strong>You get:</strong> {{ income_note }}. <a href="{% url 'budget' %}?month={{ summary.month }}">Change</a><br><strong>Spent</strong> counts everything you record in a bucket, including money you set aside under Savings. Savings is money moved out of your daily budget, not money lost.</p>
+</section>
+
+<div class="tiles">
+  {% for b in summary.buckets %}
+  <article class="tile{% if b.over_budget %} over{% endif %}" data-bucket="{{ b.key }}">
+    <h3>{{ b.label }} <span>{{ b.pct }}%</span></h3>
+    <div class="left{% if b.over_budget %} neg{% endif %}">₱{{ b.remaining|floatformat:2 }} <small>left</small></div>
+    <div class="detail">{% if b.over_budget %}<span class="over-text">Over budget.</span> {% endif %}Spent ₱{{ b.spent|floatformat:2 }} of ₱{{ b.allocated|floatformat:2 }}</div>
+    <div class="bar"><span style="width:{{ b.used_pct }}%"></span></div>
+  </article>
+  {% endfor %}
+</div>
+<p class="muted small">{% if summary.plan_from %}Using the plan that starts in {{ summary.plan_from }}.{% else %}Using your default plan.{% endif %} <a href="{% url 'budget' %}?month={{ summary.month }}">Set a plan from {{ summary.month }}</a>; earlier months and recorded expenses are never changed.</p>
+
+<div class="two">
+  <div class="card">
+    <h2>Planned vs spent</h2>
+    <div class="chart" role="img" aria-label="Bar chart comparing allocated and spent for each bucket">
+      {% for c in chart %}
+      <div class="group" data-bucket="{{ c.key }}">
+        <div class="bars">
+          <div class="col plan" style="height:{{ c.allocated_h }}%" title="Allocated ₱{{ c.allocated|floatformat:2 }}"></div>
+          <div class="col spent{% if c.over_budget %} over{% endif %}" style="height:{{ c.spent_h }}%" title="Spent ₱{{ c.spent|floatformat:2 }}"></div>
+        </div>
+        <div class="name">{{ c.label }}</div>
+        <div class="vals"><span>₱{{ c.allocated|floatformat:0 }}</span><span {% if c.over_budget %}class="over-text"{% endif %}>₱{{ c.spent|floatformat:0 }}</span></div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="legend"><span><span class="key plan"></span>Allocated</span><span><span class="key spent"></span>Spent</span><span><span class="key over"></span>Over budget</span></p>
+  </div>
+
+  <div class="card">
+    <h2>Where it went</h2>
+    {% if cats.items %}
+    <div class="donut-wrap">
+      <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Spending by category this month">
+        <circle class="ring" cx="21" cy="21" r="15.9155"></circle>
+        {% for s in cats.items %}<circle cx="21" cy="21" r="15.9155" fill="none" stroke="{{ s.color }}" stroke-width="6" stroke-dasharray="{{ s.dash }}" stroke-dashoffset="{{ s.offset }}"></circle>{% endfor %}
+        <text x="21" y="20.2" text-anchor="middle" class="d-label">Spent</text>
+        <text x="21" y="25" text-anchor="middle" class="d-val">₱{{ cats.total|floatformat:0 }}</text>
+      </svg>
+      <ul class="donut-legend">
+        {% for s in cats.items %}<li><i style="background:{{ s.color }}"></i><span class="nm">{{ s.name }}</span><span class="amt">₱{{ s.total|floatformat:0 }} · {{ s.pct }}%</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% else %}<p class="muted">Nothing spent this {{ word }} yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="two second">
+  <div class="card">
+    <h2>Spending by day</h2>
+    <div class="daily" role="img" aria-label="Spending for each day of the month">
+      {% for d in daily.days %}<div class="d" title="{{ d.label }}: ₱{{ d.total|floatformat:2 }}"><span{% if not d.h %} class="zero"{% endif %} style="height:{{ d.h }}%"></span></div>{% endfor %}
+    </div>
+    <div class="daily-axis">{% for a in daily.axis %}<span>{{ a }}</span>{% endfor %}</div>
+    <p class="muted small">Average ₱{{ daily.average|floatformat:2 }} a day · spent on {{ daily.spent_days }} of {{ daily.last }} days</p>
+  </div>
+
+  <div class="card">
+    <h2>Latest expenses</h2>
+    {% if recent %}
+    <table class="recent">
+      <tbody>
+      {% for e in recent %}<tr><td>{{ e.date|date:"M j" }}</td><td>{{ e.description }}<br><span class="chip" data-bucket="{{ e.category.bucket }}">{{ e.category.name }}</span></td><td class="num amount">₱{{ e.amount|floatformat:2 }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">No expenses yet. Add your first one to see it here.</p>{% endif %}
+    <p><a class="btn" href="{% url 'expense_add' %}">Add expense</a> <a class="btn secondary" href="{% url 'expenses' %}">See all</a></p>
+  </div>
+</div>
+{% endblock %}

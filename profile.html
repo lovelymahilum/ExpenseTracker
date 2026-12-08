@@ -1,0 +1,25 @@
+{% extends "tracker/base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+<div class="card form-card">
+  <p><strong>Username</strong><br>{{ user.get_username }}</p>
+  <p><strong>Member since</strong><br>{{ user.date_joined|date:"F j, Y" }}</p>
+  <p class="muted">{{ expense_count }} expense{{ expense_count|pluralize }} in {{ category_count }} categor{{ category_count|pluralize:"y,ies" }}. Only you can see them.</p>
+</div>
+<div class="card form-card">
+  <h2>Email</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save</button></form>
+  <p class="muted">If you forget your password, use <em>Forgot password</em> on the login page. The reset link is sent to this email.</p>
+</div>
+<div class="card form-card">
+  <h2>Password</h2>
+  <p class="muted">Change the password you use to log in.</p>
+  <p><a class="btn secondary" href="{% url 'password_change' %}">Change password</a></p>
+</div>
+<div class="card form-card danger-zone">
+  <h2>Delete account</h2>
+  <p class="muted">Permanently removes your account, budget plans, categories and expenses. You can download your expenses as CSV first from the Expenses page.</p>
+  <p><a class="btn danger" href="{% url 'account_delete' %}">Delete my account</a></p>
+</div>
+{% endblock %}

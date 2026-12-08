@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<h1>Delete my account</h1>
+<div class="card form-card danger-zone">
+  <p>This permanently deletes your account, budget plans, categories and expenses. It cannot be undone.</p>
+  <form method="post">{% csrf_token %}
+    <p><label for="password">Type your password to confirm</label><br>
+      <input id="password" type="password" name="password" autocomplete="current-password" required></p>
+    <button class="danger" type="submit">Delete forever</button>
+    <a class="btn secondary" href="{% url 'profile' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

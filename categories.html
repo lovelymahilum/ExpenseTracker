@@ -1,0 +1,28 @@
+{% extends "tracker/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Categories</h1>
+  <a class="btn" href="{% url 'category_add' %}">Add category</a>
+</div>
+{% for key, label, items in grouped %}
+<div class="card cat-group" data-bucket="{{ key }}">
+  <h2>{{ label }}</h2>
+  {% if items %}
+  <table>
+    <tbody>
+    {% for c in items %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td class="row-actions">
+        <a href="{% url 'category_edit' c.pk %}">Edit</a>
+        <a href="{% url 'category_delete' c.pk %}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No categories under {{ label }} yet.</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

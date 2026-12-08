@@ -1,0 +1,46 @@
+{% extends "tracker/base.html" %}
+{% block title %}Budget plan{% endblock %}
+{% block content %}
+<h1>Budget plan</h1>
+<form method="get" class="filters card">
+  <div><label for="month">Plan starts in</label><input id="month" type="month" name="month" value="{{ month }}"></div>
+  <button type="submit">Show</button>
+</form>
+<div class="card form-card">
+  <p class="muted">This plan starts in <strong>{{ month }}</strong> and also applies to the months after it, until you save a newer plan. Earlier months keep their own plan, and recorded expenses are never changed. The four percentages must total exactly 100 (default 60/20/10/10).</p>
+  <form method="post" id="plan">{% csrf_token %}<input type="hidden" name="month" value="{{ month }}">
+    {{ form.as_p }}
+    <p class="muted" id="equiv"></p>
+    <p><strong>Total: <span id="total">0</span>%</strong> <span id="warn" class="over-text"></span></p>
+    <button type="submit">Save budget plan</button>
+    <a class="btn secondary" href="{% url 'dashboard' %}">Cancel</a>
+  </form>
+</div>
+<script>
+  const ids = ["id_needs_pct","id_savings_pct","id_personal_pct","id_daily_pct"];
+  function update() {
+    const total = ids.reduce((s, id) => s + (parseInt(document.getElementById(id).value) || 0), 0);
+    document.getElementById("total").textContent = total;
+    document.getElementById("warn").textContent = total === 100 ? "" : "Must total exactly 100";
+  }
+  ids.forEach(id => document.getElementById(id).addEventListener("input", update));
+  update();
+
+  // The money question: monthly paycheck, weekly allowance, or a daily allowance on school days.
+  const period = document.getElementById("id_income_period");
+  const amount = document.getElementById("id_income_amount");
+  const days = document.getElementById("id_school_days_per_week");
+  const labels = {monthly: "Income each month (₱)", weekly: "Allowance each week (₱)", daily: "Allowance each school day (₱)"};
+  const peso = n => "₱" + n.toLocaleString("en-PH", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  function money() {
+    const p = period.value, amt = parseFloat(amount.value) || 0, d = Math.min(Math.max(parseInt(days.value) || 0, 0), 7);
+    amount.closest("p").querySelector("label").textContent = labels[p];
+    days.closest("p").style.display = p === "daily" ? "" : "none";
+    const perWeek = p === "weekly" ? amt : p === "daily" ? amt * d : amt * 7 / 30.4375;
+    const perMonth = p === "monthly" ? amt : perWeek * 30.4375 / 7;
+    document.getElementById("equiv").textContent = amt ? "That is about " + peso(perWeek) + " a week and " + peso(perMonth) + " a month." : "";
+  }
+  [period, amount, days].forEach(el => el.addEventListener("input", money));
+  money();
+</script>
+{% endblock %}
